@@ -14,7 +14,7 @@ This repo is my attempt at doing that. It's where I take AI concepts that sound 
 
 | # | Topic | Status |
 |---|---|---|
-| 01 | How transformers work | 📝 Coming soon |
+| 01 | Coding best practices | 📝 Coming soon |
 | 02 | RAG (Retrieval-Augmented Generation) | 📝 Coming soon |
 | 03 | MCP (Model Context Protocol) | 📝 Coming soon |
 | 04 | LLM Finetuning | 📝 Coming soon |
