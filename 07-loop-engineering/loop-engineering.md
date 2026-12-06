@@ -62,16 +62,16 @@ The core idea: every pass starts fresh, does one small thing, gets checked, and 
 
 A failed check loops back for another pass with fresh inputs, until the goal is met or a stop rule ends the run.
 
-1. **Build the harness first.** A loop repeats whatever the agent does, mistakes included. Get one manual run reliable before automating it.
-2. **Write a goal a machine can check.** "Tests pass" or "score ≥ 90", not "improve the code". If you can't verify it, don't loop it.
-3. **Pick the right trigger.** A goal loop for one big task, a time loop for polling, a proactive loop for recurring work like triage.
-4. **Keep each pass small.** One task per pass, then commit. Small steps are easy to check and easy to undo.
-5. **Keep state in files, not in the chat.** A progress file and git history let each pass start with a clean context and still know what's done.
-6. **Use a separate checker.** Tests, a linter, or a reviewer agent with fresh eyes. Never let the agent grade its own homework.
-7. **Set stop rules and a budget.** Max tries, a cost cap, "same fix tried twice", and a "blocked" exit that asks for help.
-8. **Add human checkpoints.** The loop drafts and proposes; a person approves anything hard to undo.
-9. **Start supervised, then let go.** Watch the first few runs live. Only run it unattended once it behaves.
-10. **Review runs and improve the system.** When a run misses the mark, fix the rule, check or prompt so future passes improve, not just the one output.
+1. **Build the harness first** - A loop repeats whatever the agent does, mistakes included. Get one manual run reliable before automating it.
+2. **Write a goal a machine can check** - "Tests pass" or "score ≥ 90", not "improve the code". If you can't verify it, don't loop it.
+3. **Pick the right trigger** - A goal loop for one big task, a time loop for polling, a proactive loop for recurring work like triage.
+4. **Keep each pass small** - One task per pass, then commit. Small steps are easy to check and easy to undo.
+5. **Keep state in files, not in the chat** - A progress file and git history let each pass start with a clean context and still know what's done.
+6. **Use a separate checker** - Tests, a linter, or a reviewer agent with fresh eyes. Never let the agent grade its own homework.
+7. **Set stop rules and a budget** - Max tries, a cost cap, "same fix tried twice", and a "blocked" exit that asks for help.
+8. **Add human checkpoints** - The loop drafts and proposes; a person approves anything hard to undo.
+9. **Start supervised, then let go** - Watch the first few runs live. Only run it unattended once it behaves.
+10. **Review runs and improve the system** - When a run misses the mark, fix the rule, check or prompt so future passes improve, not just the one output.
 
 ## Example: loops inside a codebase
 
