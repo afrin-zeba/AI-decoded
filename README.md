@@ -19,7 +19,7 @@ This repo is my attempt at doing that. It's where I take AI concepts that sound 
 | 03 | MCP (Model Context Protocol) | 📝 Coming soon |
 | 04 | LLM Finetuning | 📝 Coming soon |
 | 06 | Harness engineering | 📝 Coming soon |
-| 07 | Loop engineering | 📝 Coming soon |
+| 07 | [Loop engineering](07-loop-engineering/loop-engineering.md) | ✅ Ready |
 | 08 | Evals: how to know if your AI is any good | 📝 Coming soon |
 
 *New notes are added as I learn.*
