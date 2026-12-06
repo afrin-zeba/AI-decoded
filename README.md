@@ -14,7 +14,7 @@ This repo is my attempt at doing that. It's where I take AI concepts that sound 
 
 | # | Topic | Status |
 |---|---|---|
-| 01 | Coding best practices | 📝 Coming soon |
+| 01 | [Coding best practices](01-coding-best-practices/Building%20a%20Good%20Codebase%20-%20Best%20practices.html) | ✅ Ready |
 | 02 | RAG (Retrieval-Augmented Generation) | 📝 Coming soon |
 | 03 | MCP (Model Context Protocol) | 📝 Coming soon |
 | 04 | LLM Finetuning | 📝 Coming soon |
