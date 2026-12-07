@@ -1,8 +1,8 @@
-# Building a Good Codebase - Best practices&#32;
+# Building a Good Codebase - Best practices
 
 ## Why codebase structure matters
 
-**A good codebase lets anyone find, change and test one thing without breaking another.**&#32;
+**A good codebase lets anyone find, change and test one thing without breaking another.**
 
 Structure decides how fast you can add features six months from now, how easily a new teammate (or an AI agent) understands the code, and how safely you can change it.
 
@@ -26,7 +26,7 @@ Every decision in this guide serves four goals:
 | Language + types | Add types to your code: TypeScript for JavaScript, type hints for Python | Many bugs are caught before code runs |
 | Lint + format | Tools that check and auto-format code (ESLint + Prettier for JavaScript, Ruff for Python), set to run automatically every time you commit | Code looks the same no matter who wrote it |
 | Config | `.env.example` committed, real `.env` ignored, values read and validated in one `config/` module | Secrets stay safe; a missing value fails at startup, not in production |
-| Tests | Test runner installed (Vitest, Jest, pytest)&#32; | Testing is easy from the start, so it actually happens |
+| Tests | Test runner installed (Vitest, Jest, pytest) | Testing is easy from the start, so it actually happens |
 | CI | A pipeline that runs lint → type-check → test → build on every pull request | Ensure broken code can't reach the main branch |
 | Database migrations | A migration tool (Prisma, Drizzle, Alembic): version control for the database structure. Each change is a numbered file the tool applies in order | Schema changes are versioned and repeatable |
 
@@ -55,8 +55,8 @@ project/
 | `src` ("source") | The code you write, apart from config, docs and build output |
 | `dist` / `build` | Compiled output generated from `src`; never edited, always git-ignored |
 | `public` / `assets` | Files served as-is: images, fonts, favicon |
-| `config``/``inde``x.ts` | One file that, when the app starts:<br>• **loads**: reads the values from `.env`<br>• **validates**: checks they exist and look right (Is the port a number? Does the key start with `sk_`?)<br>• **exports**: hands them to the rest of the app |
-| `lib` | Setup code outside lib, written once so the rest of the app can import (e.g. import { stripe } from '../../lib/stripe';) |
+| `config/index.ts` | One file that, when the app starts:<br>• **loads**: reads the values from `.env`<br>• **validates**: checks they exist and look right (Is the port a number? Does the key start with `sk_`?)<br>• **exports**: hands them to the rest of the app |
+| `lib` | Wrappers that set up third-party clients once (DB, Stripe), so the app imports `lib/stripe` instead of configuring Stripe everywhere |
 | `utils` | Small generic helpers (date formatting, checking if an email address looks valid) |
 | `scripts` | Dev tasks: filling the database with sample data, clearing old log files |
 | `docs` | Specs, decision records, guides |
@@ -66,8 +66,8 @@ project/
 
 Each name is a job in handling one request.
 
-| Folder | What goes in it |  |
-| --- | --- | --- |
+| Folder | What goes in it |
+| --- | --- |
 | `controllers` | One file per feature that, for each request:<br>• **receives**: reads what came in (URL, body, logged-in user)<br>• **hands off**: calls the right service to do the work<br>• **replies**: sends back the result or an error code<br>e.g. `POST /orders` → `createOrder` → 201 Created |  |
 | `services` | One file per feature that holds the actual logic:<br>• **decides**: applies the rules ("can't cancel a shipped order")<br>• **works with data**: reads and saves through the database<br>• **returns**: gives the result back to the controller<br>It never touches requests or responses, so it is easy to test. |  |
 | `schemas` | One file per feature that describes what data is allowed in:<br>• **defines**: the fields and their types (email is text, quantity is a number)<br>• **checks**: incoming data against those rules (quantity at least 1)<br>• **rejects**: bad data with a clear error before it reaches the service |  |
@@ -132,7 +132,7 @@ Every request passes down through the same layers, and each layer only calls the
 
 1. **Routes / controllers** parse the request, call the service and return the response. No business logic.
 2. **Services** hold the business rules ("an order total can't be negative"). They don't know about HTTP, so a test, a CLI or a background job can call them too.
-3. **B****ackend** is the only place that talks to the database. Switching databases means changing only this layer.
+3. **Repositories** are the only place that talks to the database. Switching databases means changing only this layer.
 
 &#91;embedded content: one request through the backend layers\]
 
@@ -144,10 +144,10 @@ Only the service holds business rules, so it can be tested without HTTP or a rea
 
 **A modular codebase lets you change, test or delete one feature without touching the rest.** Folders alone don't guarantee this; these rules do.
 
-- **One front door per feature - **Each feature folder has an `index.ts` (Python: `__init__.py`) that re-exports only what others may use. Other code imports `features/orders`, never `features/orders/orders.repository.ts`. Anything not exported stays private.
-- **Dependencies flow one way - ** Features may import `shared/`; `shared/` never imports a feature.
-- **Sharing -** Move code to `shared/` once a second feature needs it, not before. Duplicating twice is cheaper than the wrong abstraction.
-- **Enforce it with tools -  eg:** Add a rule to your linter that stops the build if one feature imports another feature's private files. Mistakes get caught automatically, not in code review.
+- **One front door per feature:** Each feature folder has an `index.ts` (Python: `__init__.py`) that re-exports only what others may use. Other code imports `features/orders`, never `features/orders/orders.repository.ts`. Anything not exported stays private.
+- **Dependencies flow one way:** Features may import `shared/`; `shared/` never imports a feature.
+- **Sharing:** Move code to `shared/` once a second feature needs it, not before. Duplicating twice is cheaper than the wrong abstraction.
+- **Enforce it with tools:** Add a rule to your linter that stops the build if one feature imports another feature's private files. Mistakes get caught automatically, not in code review.
 
 ### How big should files be?
 
@@ -242,11 +242,14 @@ Split a file when it does two jobs or passes roughly 300–400 lines. Keep a com
 
 | Code | Use for |
 | --- | --- |
-| 200&#32; | Success&#32; |
-| 400&#32; | Malformed request / validation failed |
+| 200 / 201 | Success / created |
+| 400 | Malformed request |
 | 401 / 403 | Not logged in / logged in but not allowed |
-| 404&#32; | Not found / conflict (e.g. duplicate) |
-| 500 | Rate limited / unexpected server error |
+| 404 | Not found |
+| 409 | Conflict (e.g. duplicate) |
+| 422 | Validation failed |
+| 429 | Rate limited |
+| 500 | Unexpected server error |
 
 ### Errors in one standard shape
 
@@ -307,9 +310,9 @@ Tools: Vitest or Jest (JavaScript), pytest (Python), Playwright for E2E. Unit te
 
 Rules that keep this safe:
 
-- **Package the app with Docker -** A `Dockerfile` describes how to build and run the app, so it behaves the same on every machine. `docker-compose.yml` starts the app plus its database locally with one command.
-- **Deploy through CI, not by hand - **Merging to main deploys to staging automatically; production gets a deliberate approval step.
-- **Migrations run as part of each deploy -** so every environment's database matches the code.
+- **Package the app with Docker:** A `Dockerfile` describes how to build and run the app, so it behaves the same on every machine. `docker-compose.yml` starts the app plus its database locally with one command.
+- **Deploy through CI, not by hand:** Merging to main deploys to staging automatically; production gets a deliberate approval step.
+- **Migrations run as part of each deploy,** so every environment's database matches the code.
 
 New root files: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, and a deploy job in `.github/workflows/`.
 
@@ -321,7 +324,7 @@ New root files: `Dockerfile`, `docker-compose.yml`, `.dockerignore`, and a deplo
 
 ### Why it matters now
 
-AI coding agents write code fast but guess badly when intent is vague. SDD went mainstream in 2026, led by GitHub's open-source [Spec Kit](https://github.github.com/spec-kit/), which works with agents such as GitHub Copilot, Claude Code and Gemini CLI.
+AI coding agents write code fast but guess badly when intent is vague. A written spec gives them that intent. GitHub's open-source [Spec Kit](https://github.com/github/spec-kit) is one toolkit for SDD, and it works with agents such as GitHub Copilot, Claude Code and Gemini CLI.
 
 - The **spec** lives in `docs/specs/`.
 - The **plan** names which feature folder and layers change (Steps 2–4).
@@ -332,7 +335,7 @@ AI coding agents write code fast but guess badly when intent is vague. SDD went 
 
 ## Spec-driven development: how to do it
 
-**Work moves through six stages, each producing a file the next stage builds on.**&#32;
+**Work moves through six stages, each producing a file the next stage builds on.**
 
 &#91;embedded content: the six SDD stages\]
 
@@ -439,6 +442,4 @@ shop/
 5. `orders.test.ts` + `tests/e2e/`: prove each acceptance criterion
 6. `ci.yml`: checks everything on the pull request
 
-`AGENTS.md` and `constitution.md` sit above all of this, so every feature follows the same rules, whether a person or an AI agent builds it. The walkthrough below follows this exact path for one feature.
-
-### 
+`AGENTS.md` and `constitution.md` sit above all of this, so every feature follows the same rules, whether a person or an AI agent builds it.
